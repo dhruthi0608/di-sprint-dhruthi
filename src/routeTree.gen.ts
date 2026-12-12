@@ -10,33 +10,146 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CustomerRouteImport } from './routes/customer'
+import { Route as DeliveryRouteImport } from './routes/delivery'
+import { Route as OwnerRouteImport } from './routes/owner'
+import { Route as OwnerIndexRouteImport } from './routes/owner.index'
+import { Route as OwnerAnalyticsRouteImport } from './routes/owner.analytics'
+import { Route as OwnerBillingRouteImport } from './routes/owner.billing'
+import { Route as OwnerDeliveriesRouteImport } from './routes/owner.deliveries'
+import { Route as OwnerHouseholdsRouteImport } from './routes/owner.households'
+import { Route as OwnerPausesRouteImport } from './routes/owner.pauses'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CustomerRoute = CustomerRouteImport.update({
+  id: '/customer',
+  path: '/customer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeliveryRoute = DeliveryRouteImport.update({
+  id: '/delivery',
+  path: '/delivery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OwnerRoute = OwnerRouteImport.update({
+  id: '/owner',
+  path: '/owner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OwnerIndexRoute = OwnerIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => OwnerRoute,
+} as any)
+const OwnerAnalyticsRoute = OwnerAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => OwnerRoute,
+} as any)
+const OwnerBillingRoute = OwnerBillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
+  getParentRoute: () => OwnerRoute,
+} as any)
+const OwnerDeliveriesRoute = OwnerDeliveriesRouteImport.update({
+  id: '/deliveries',
+  path: '/deliveries',
+  getParentRoute: () => OwnerRoute,
+} as any)
+const OwnerHouseholdsRoute = OwnerHouseholdsRouteImport.update({
+  id: '/households',
+  path: '/households',
+  getParentRoute: () => OwnerRoute,
+} as any)
+const OwnerPausesRoute = OwnerPausesRouteImport.update({
+  id: '/pauses',
+  path: '/pauses',
+  getParentRoute: () => OwnerRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/customer': typeof CustomerRoute
+  '/delivery': typeof DeliveryRoute
+  '/owner': typeof OwnerRouteWithChildren
+  '/owner/analytics': typeof OwnerAnalyticsRoute
+  '/owner/billing': typeof OwnerBillingRoute
+  '/owner/deliveries': typeof OwnerDeliveriesRoute
+  '/owner/households': typeof OwnerHouseholdsRoute
+  '/owner/pauses': typeof OwnerPausesRoute
+  '/owner/': typeof OwnerIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/customer': typeof CustomerRoute
+  '/delivery': typeof DeliveryRoute
+  '/owner/analytics': typeof OwnerAnalyticsRoute
+  '/owner/billing': typeof OwnerBillingRoute
+  '/owner/deliveries': typeof OwnerDeliveriesRoute
+  '/owner/households': typeof OwnerHouseholdsRoute
+  '/owner/pauses': typeof OwnerPausesRoute
+  '/owner': typeof OwnerIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/customer': typeof CustomerRoute
+  '/delivery': typeof DeliveryRoute
+  '/owner': typeof OwnerRouteWithChildren
+  '/owner/analytics': typeof OwnerAnalyticsRoute
+  '/owner/billing': typeof OwnerBillingRoute
+  '/owner/deliveries': typeof OwnerDeliveriesRoute
+  '/owner/households': typeof OwnerHouseholdsRoute
+  '/owner/pauses': typeof OwnerPausesRoute
+  '/owner/': typeof OwnerIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/customer'
+    | '/delivery'
+    | '/owner'
+    | '/owner/analytics'
+    | '/owner/billing'
+    | '/owner/deliveries'
+    | '/owner/households'
+    | '/owner/pauses'
+    | '/owner/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/customer'
+    | '/delivery'
+    | '/owner/analytics'
+    | '/owner/billing'
+    | '/owner/deliveries'
+    | '/owner/households'
+    | '/owner/pauses'
+    | '/owner'
+  id:
+    | '__root__'
+    | '/'
+    | '/customer'
+    | '/delivery'
+    | '/owner'
+    | '/owner/analytics'
+    | '/owner/billing'
+    | '/owner/deliveries'
+    | '/owner/households'
+    | '/owner/pauses'
+    | '/owner/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CustomerRoute: typeof CustomerRoute
+  DeliveryRoute: typeof DeliveryRoute
+  OwnerRoute: typeof OwnerRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +161,97 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/customer': {
+      id: '/customer'
+      path: '/customer'
+      fullPath: '/customer'
+      preLoaderRoute: typeof CustomerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delivery': {
+      id: '/delivery'
+      path: '/delivery'
+      fullPath: '/delivery'
+      preLoaderRoute: typeof DeliveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/owner': {
+      id: '/owner'
+      path: '/owner'
+      fullPath: '/owner'
+      preLoaderRoute: typeof OwnerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/owner/': {
+      id: '/owner/'
+      path: '/'
+      fullPath: '/owner/'
+      preLoaderRoute: typeof OwnerIndexRouteImport
+      parentRoute: typeof OwnerRoute
+    }
+    '/owner/analytics': {
+      id: '/owner/analytics'
+      path: '/analytics'
+      fullPath: '/owner/analytics'
+      preLoaderRoute: typeof OwnerAnalyticsRouteImport
+      parentRoute: typeof OwnerRoute
+    }
+    '/owner/billing': {
+      id: '/owner/billing'
+      path: '/billing'
+      fullPath: '/owner/billing'
+      preLoaderRoute: typeof OwnerBillingRouteImport
+      parentRoute: typeof OwnerRoute
+    }
+    '/owner/deliveries': {
+      id: '/owner/deliveries'
+      path: '/deliveries'
+      fullPath: '/owner/deliveries'
+      preLoaderRoute: typeof OwnerDeliveriesRouteImport
+      parentRoute: typeof OwnerRoute
+    }
+    '/owner/households': {
+      id: '/owner/households'
+      path: '/households'
+      fullPath: '/owner/households'
+      preLoaderRoute: typeof OwnerHouseholdsRouteImport
+      parentRoute: typeof OwnerRoute
+    }
+    '/owner/pauses': {
+      id: '/owner/pauses'
+      path: '/pauses'
+      fullPath: '/owner/pauses'
+      preLoaderRoute: typeof OwnerPausesRouteImport
+      parentRoute: typeof OwnerRoute
+    }
   }
 }
 
+interface OwnerRouteChildren {
+  OwnerAnalyticsRoute: typeof OwnerAnalyticsRoute
+  OwnerBillingRoute: typeof OwnerBillingRoute
+  OwnerDeliveriesRoute: typeof OwnerDeliveriesRoute
+  OwnerHouseholdsRoute: typeof OwnerHouseholdsRoute
+  OwnerPausesRoute: typeof OwnerPausesRoute
+  OwnerIndexRoute: typeof OwnerIndexRoute
+}
+
+const OwnerRouteChildren: OwnerRouteChildren = {
+  OwnerAnalyticsRoute: OwnerAnalyticsRoute,
+  OwnerBillingRoute: OwnerBillingRoute,
+  OwnerDeliveriesRoute: OwnerDeliveriesRoute,
+  OwnerHouseholdsRoute: OwnerHouseholdsRoute,
+  OwnerPausesRoute: OwnerPausesRoute,
+  OwnerIndexRoute: OwnerIndexRoute,
+}
+
+const OwnerRouteWithChildren = OwnerRoute._addFileChildren(OwnerRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CustomerRoute: CustomerRoute,
+  DeliveryRoute: DeliveryRoute,
+  OwnerRoute: OwnerRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

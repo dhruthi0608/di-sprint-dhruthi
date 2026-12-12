@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All dairy data is read and written through `useDairy()` in `src/lib/dairy/store.tsx`; components never hold their own copy. Why: connecting the database later means changing only that file.
+- Billing and day-status rules live as pure functions in `src/lib/dairy/billing.ts` (tested in `src/test/billing.test.ts`); the UI never recomputes amounts. Why: one source of truth for what is charged.
+- "Today" comes from `todayInIndia()` and dates are `YYYY-MM-DD` strings formatted by `src/lib/dairy/dates.ts`, never `toLocale*`. Why: server and browser must render identical text.
+- Owner pages are `src/routes/owner.*.tsx` under the sidebar layout `owner.tsx`; customer and delivery staff are standalone routes with `PortalHeader`. Why: each role keeps its own layout.
+- Status words and their colours come only from `StatusPill` (`src/components/dairy/status-pill.tsx`). Why: one status looks the same everywhere.
