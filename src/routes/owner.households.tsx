@@ -37,7 +37,7 @@ function Households() {
       bill: store.bills[household.id],
     }))
     .filter(({ household, paused }) => {
-      if (status === "active" && paused) return false;
+      if (status === "active" && (paused || !household.active)) return false;
       if (status === "paused" && !paused) return false;
       const q = query.trim().toLowerCase();
       return !q || `${household.familyName} ${household.contactName} ${household.area}`.toLowerCase().includes(q);
@@ -106,7 +106,7 @@ function Households() {
                   {formatLitres(household.litresPerDay)}
                 </TableCell>
                 <TableCell>
-                  <StatusPill status={paused ? "paused" : "active"} />
+                  <StatusPill status={!household.active ? "inactive" : paused ? "paused" : "active"} />
                 </TableCell>
                 <TableCell className="pr-5 text-right font-semibold tabular-nums">
                   {formatINR(bill?.amount ?? 0)}

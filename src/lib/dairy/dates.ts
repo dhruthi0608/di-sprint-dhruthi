@@ -57,6 +57,17 @@ export function dateInMonth(date: ISODate, day: number): ISODate {
   return toISO(y, m, day);
 }
 
+/** First day of the month `offset` months away from the month of `date`. */
+export function monthStart(date: ISODate, offset = 0): ISODate {
+  const { y, m } = parts(date);
+  return toISO(y, m + offset, 1);
+}
+
+/** "Dec" */
+export function formatMonthShort(date: ISODate): string {
+  return MONTHS[parts(date).m - 1] ?? "";
+}
+
 /** Every date of the month `date` falls in. */
 export function monthDates(date: ISODate): ISODate[] {
   return Array.from({ length: daysInMonth(date) }, (_, i) => dateInMonth(date, i + 1));

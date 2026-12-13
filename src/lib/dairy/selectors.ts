@@ -1,4 +1,4 @@
-import { PRICE_PER_LITRE, dayStatus, isPausedOn, recordKey } from "./billing";
+import { dayStatus, isPausedOn, recordKey } from "./billing";
 import { monthDates } from "./dates";
 import type { DairyData, DayStatus, Household, ISODate } from "./types";
 
@@ -34,7 +34,9 @@ export function buildTodayRun({ households, pauses, records, today }: Snapshot):
     litresDelivered: 0,
   };
   for (const household of [...households].sort((a, b) => a.routeStop - b.routeStop)) {
-    const status = dayStatus(household.id, today, today, pauses, records);
+    // Households without a running subscription are not on the route.
+    if (!household.active) continue;
+    const status = dayStatus(household.id, today, today, pauses, records) ?? "pending";
     run.stops.push({ household, status });
     if (status === "paused") {
       run.paused += 1;
@@ -77,13 +79,14 @@ export function buildDailyPerformance({ households, pauses, records, today }: Sn
     for (const household of households) {
       const status = dayStatus(household.id, date, today, pauses, records);
       if (status === "delivered") {
+        const litres = records[recordKey(household.id, date)]?.litres ?? 0;
         day.delivered += 1;
-        day.litres += records[recordKey(household.id, date)]?.litres ?? 0;
+        day.litres += litres;
+        day.revenue += litres * household.pricePerLitre;
       } else if (status === "missed") day.missed += 1;
       else if (status === "paused") day.paused += 1;
       else if (status === "pending") day.pending += 1;
     }
-    day.revenue = day.litres * PRICE_PER_LITRE;
     days.push(day);
   }
   return days;

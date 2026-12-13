@@ -33,12 +33,13 @@ export function PauseDialog({
   const { households, today, addPause } = useDairy();
   const [chosenId, setChosenId] = useState<string>("");
   const [range, setRange] = useState<DateRange | undefined>();
+  const [saving, setSaving] = useState(false);
 
   const targetId = householdId ?? chosenId;
   const tomorrow = addDays(today, 1);
   const start = range?.from ? fromLocalDate(range.from) : undefined;
   const end = range?.to ? fromLocalDate(range.to) : start;
-  const canSave = Boolean(targetId && start && end);
+  const canSave = Boolean(targetId && start && end) && !saving;
 
   function close(next: boolean) {
     if (!next) {
@@ -48,9 +49,13 @@ export function PauseDialog({
     onOpenChange(next);
   }
 
-  function save() {
+  async function save() {
     if (!targetId || !start || !end) return;
-    addPause(targetId, start, end);
+    setSaving(true);
+    const saved = await addPause(targetId, start, end);
+    setSaving(false);
+    // The store has already shown what went wrong; keep the dialog open to retry.
+    if (!saved) return;
     const family = households.find((h) => h.id === targetId)?.familyName ?? "Household";
     toast.success(`Delivery paused for ${formatRange(start, end)}`, {
       description: `${family} household · these days will not be charged.`,
@@ -76,7 +81,7 @@ export function PauseDialog({
                 <SelectValue placeholder="Select a household" />
               </SelectTrigger>
               <SelectContent>
-                {households.map((h) => (
+                {households.filter((h) => h.active).map((h) => (
                   <SelectItem key={h.id} value={h.id}>
                     {h.familyName} · {h.litresPerDay} L/day
                   </SelectItem>
@@ -107,7 +112,7 @@ export function PauseDialog({
             Cancel
           </Button>
           <Button onClick={save} disabled={!canSave}>
-            Confirm pause
+            {saving ? "Saving…" : "Confirm pause"}
           </Button>
         </DialogFooter>
       </DialogContent>

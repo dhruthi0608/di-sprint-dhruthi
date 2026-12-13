@@ -7,7 +7,7 @@ import { PauseDialog } from "@/components/dairy/pause-dialog";
 import { Panel, PageHeader } from "@/components/dairy/stat-card";
 import { StatusPill } from "@/components/dairy/status-pill";
 import { Button } from "@/components/ui/button";
-import { PRICE_PER_LITRE, formatINR, pausePhase } from "@/lib/dairy/billing";
+import { formatINR, pausePhase } from "@/lib/dairy/billing";
 import { daysBetween, formatRange } from "@/lib/dairy/dates";
 import { useDairy } from "@/lib/dairy/store";
 import type { Pause, PausePhase } from "@/lib/dairy/types";
@@ -28,8 +28,8 @@ function Pauses() {
   const store = useDairy();
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  function end(pause: Pause, phase: PausePhase) {
-    store.endPause(pause.id);
+  async function end(pause: Pause, phase: PausePhase) {
+    if (!(await store.endPause(pause.id))) return;
     const family = store.getHousehold(pause.householdId)?.familyName ?? "Household";
     toast.success(phase === "active" ? `${family}: delivery resumed` : `${family}: pause cancelled`);
   }
@@ -73,7 +73,7 @@ function Pauses() {
                         </div>
                         <div className="flex items-center justify-between gap-3">
                           <p className="text-sm text-muted-foreground">
-                            {formatINR(days * (household?.litresPerDay ?? 0) * PRICE_PER_LITRE)} not charged
+                            {formatINR(days * (household?.litresPerDay ?? 0) * (household?.pricePerLitre ?? 0))} not charged
                           </p>
                           {section.phase === "ended" ? null : (
                             <Button variant="outline" size="sm" onClick={() => end(pause, section.phase)}>

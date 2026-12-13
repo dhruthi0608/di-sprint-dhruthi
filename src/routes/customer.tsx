@@ -10,7 +10,7 @@ import { Panel } from "@/components/dairy/stat-card";
 import { StatusPill } from "@/components/dairy/status-pill";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { PRICE_PER_LITRE, formatINR, formatLitres, pausePhase } from "@/lib/dairy/billing";
+import { formatINR, formatLitres, pausePhase } from "@/lib/dairy/billing";
 import { daysBetween, formatFullDate, formatMonth, formatRange } from "@/lib/dairy/dates";
 import { useDairy } from "@/lib/dairy/store";
 import { pageHead } from "@/lib/seo";
@@ -36,9 +36,9 @@ function CustomerPortal() {
   const upcomingPauses = myPauses.filter((p) => pausePhase(p, store.today) === "upcoming");
   const history = [...bill.days].reverse();
 
-  function resume() {
+  async function resume() {
     if (!activePause) return;
-    store.endPause(activePause.id);
+    if (!(await store.endPause(activePause.id))) return;
     toast.success("Delivery resumed", { description: "Your milk is back on the route from today." });
   }
 
@@ -83,19 +83,21 @@ function CustomerPortal() {
             <ul className="mt-5 space-y-3 text-sm text-foreground">
               <li className="flex items-start gap-3">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-                {household.address}, Mysuru
+                {[household.address, household.area, "Mysuru"].filter(Boolean).join(", ")}
               </li>
-              <li className="flex items-center gap-3">
-                <Phone className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                {household.phone}
-              </li>
+              {household.phone ? (
+                <li className="flex items-center gap-3">
+                  <Phone className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  {household.phone}
+                </li>
+              ) : null}
             </ul>
           </section>
 
           <section className="rounded-2xl border bg-card p-5 shadow-card" aria-label="Subscription">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-sm font-medium text-muted-foreground">Daily milk</h2>
-              <StatusPill status={activePause ? "paused" : "active"} />
+              <StatusPill status={!household.active ? "inactive" : activePause ? "paused" : "active"} />
             </div>
             <p className="mt-2 text-4xl font-bold tracking-tight tabular-nums text-foreground">
               {household.litresPerDay}
@@ -104,7 +106,7 @@ function CustomerPortal() {
               </span>
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              {formatINR(PRICE_PER_LITRE)} per litre · {formatINR(household.litresPerDay * PRICE_PER_LITRE)} per delivery
+              {formatINR(household.pricePerLitre)} per litre · {formatINR(household.litresPerDay * household.pricePerLitre)} per delivery
             </p>
             <div className="mt-5">
               {activePause ? (
@@ -173,8 +175,8 @@ function CustomerPortal() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => {
-                            store.endPause(pause.id);
+                          onClick={async () => {
+                            if (!(await store.endPause(pause.id))) return;
                             toast.success("Pause cancelled", { description: "Delivery will continue on those days." });
                           }}
                         >
@@ -196,7 +198,7 @@ function CustomerPortal() {
                   <StatusPill status={day.status} />
                   <p className="w-20 text-right text-sm tabular-nums text-muted-foreground">
                     {day.status === "delivered"
-                      ? `${formatLitres(day.litres)} · ${formatINR(day.litres * PRICE_PER_LITRE)}`
+                      ? `${formatLitres(day.litres)} · ${formatINR(day.litres * household.pricePerLitre)}`
                       : formatINR(0)}
                   </p>
                 </li>

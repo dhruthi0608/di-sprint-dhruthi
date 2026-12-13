@@ -27,6 +27,7 @@ const STATUSES = {
   upcoming: { label: "Upcoming", tone: "info" },
   active: { label: "Active", tone: "success" },
   ended: { label: "Ended", tone: "neutral" },
+  inactive: { label: "Inactive", tone: "neutral" },
 } as const satisfies Record<string, { label: string; tone: PillTone }>;
 
 export type StatusName = keyof typeof STATUSES;

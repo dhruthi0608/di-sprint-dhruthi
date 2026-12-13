@@ -3,10 +3,9 @@ import { Droplets, IndianRupee, Target } from "lucide-react";
 
 import { Panel, PageHeader, StatCard } from "@/components/dairy/stat-card";
 import { formatINR, formatLitres } from "@/lib/dairy/billing";
-import { dayOfMonth, formatDay, formatMonth } from "@/lib/dairy/dates";
-import { PAST_MONTH_REVENUE } from "@/lib/dairy/sample-data";
+import { dayOfMonth, formatDay, formatMonth, formatMonthShort } from "@/lib/dairy/dates";
 import { buildDailyPerformance } from "@/lib/dairy/selectors";
-import { useDairy } from "@/lib/dairy/store";
+import { useDairy, useRevenueHistory } from "@/lib/dairy/store";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -40,9 +39,10 @@ function Analytics() {
   const attempted = delivered + missed;
   const successRate = attempted === 0 ? 0 : Math.round((delivered / attempted) * 100);
 
+  const history = useRevenueHistory();
   const months = [
-    ...PAST_MONTH_REVENUE.map((m) => ({ ...m, current: false })),
-    { month: formatMonth(store.today).slice(0, 3), revenue, current: true },
+    ...(history.data ?? []).map((m) => ({ ...m, current: false })),
+    { month: formatMonthShort(store.today), revenue, current: true },
   ];
   const maxRevenue = Math.max(...months.map((m) => m.revenue), 1);
 
@@ -112,6 +112,13 @@ function Analytics() {
           />
         }
       >
+        {history.isPending ? (
+          <p className="px-5 pt-4 text-sm text-muted-foreground" role="status">Loading earlier months…</p>
+        ) : history.isError ? (
+          <p className="px-5 pt-4 text-sm text-destructive" role="alert">
+            Earlier months could not be loaded. Showing this month only.
+          </p>
+        ) : null}
         <ol className="flex h-64 items-end gap-3 p-5 sm:gap-6" aria-label="Revenue per month">
           {months.map((m) => (
             <li key={m.month} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">

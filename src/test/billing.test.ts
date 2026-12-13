@@ -1,30 +1,27 @@
 import { describe, expect, it } from "vitest";
 
 import { PRICE_PER_LITRE, computeBill, recordKey } from "@/lib/dairy/billing";
-import { buildSampleData } from "@/lib/dairy/sample-data";
-import type { DeliveryRecord, Household, Pause } from "@/lib/dairy/types";
+import type { DeliveryRecord, DeliveryStatus, Household, Pause } from "@/lib/dairy/types";
 
 const household: Household = {
-  id: "h1",
+  id: "1",
   familyName: "Test",
   contactName: "Test",
   phone: "",
   address: "",
   area: "",
   litresPerDay: 1.5,
+  pricePerLitre: 56,
+  subscriptionStatus: "active",
+  active: true,
   routeStop: 1,
   customerSince: "2026-01-01",
 };
 
-function records(entries: [string, "delivered" | "missed"][]): Record<string, DeliveryRecord> {
+function records(entries: [string, DeliveryStatus][], litres = 1.5): Record<string, DeliveryRecord> {
   const out: Record<string, DeliveryRecord> = {};
-  for (const [date, outcome] of entries) {
-    out[recordKey("h1", date)] = {
-      householdId: "h1",
-      date,
-      outcome,
-      litres: outcome === "delivered" ? 1.5 : 0,
-    };
+  for (const [date, status] of entries) {
+    out[recordKey("1", date)] = { householdId: "1", date, status, litres };
   }
   return out;
 }
@@ -41,9 +38,11 @@ describe("billing rules", () => {
   });
 
   it("does not charge paused days", () => {
-    const pauses: Pause[] = [{ id: "p", householdId: "h1", startDate: "2026-12-02", endDate: "2026-12-03" }];
+    const pauses: Pause[] = [{ id: "p", householdId: "1", startDate: "2026-12-02", endDate: "2026-12-03" }];
     const bill = computeBill(household, "2026-12-04", pauses, records([
       ["2026-12-01", "delivered"],
+      ["2026-12-02", "paused"],
+      ["2026-12-03", "pending"],
       ["2026-12-04", "delivered"],
     ]));
     expect(bill.pausedDays).toBe(2);
@@ -60,18 +59,26 @@ describe("billing rules", () => {
   });
 
   it("charges only completed deliveries, not pending ones", () => {
-    const bill = computeBill(household, "2026-12-02", [], records([["2026-12-01", "delivered"]]));
+    const bill = computeBill(household, "2026-12-02", [], records([
+      ["2026-12-01", "delivered"],
+      ["2026-12-02", "pending"],
+    ]));
     expect(bill.pendingDays).toBe(1);
     expect(bill.amount).toBe(84);
   });
 
-  it("sample data: Khan (1 L/day, paused 5th to 9th) pays for 8 of 13 days", () => {
-    const today = "2026-12-13";
-    const data = buildSampleData(today);
-    const khan = data.households.find((h) => h.familyName === "Khan")!;
-    // Today's delivery is still pending in the sample, so complete it first.
-    data.records[recordKey(khan.id, today)] = { householdId: khan.id, date: today, outcome: "delivered", litres: 1 };
-    const bill = computeBill(khan, today, data.pauses, data.records);
+  it("never charges a day that has no delivery record", () => {
+    const bill = computeBill(household, "2026-12-10", [], records([["2026-12-10", "delivered"]]));
+    expect(bill.days).toHaveLength(1);
+    expect(bill.amount).toBe(84);
+  });
+
+  it("1 L/day paused from the 5th to the 9th pays for 8 of 13 days", () => {
+    const pauses: Pause[] = [{ id: "p", householdId: "1", startDate: "2026-12-05", endDate: "2026-12-09" }];
+    const delivered = [1, 2, 3, 4, 10, 11, 12, 13].map(
+      (d): [string, DeliveryStatus] => [`2026-12-${String(d).padStart(2, "0")}`, "delivered"],
+    );
+    const bill = computeBill({ ...household, litresPerDay: 1 }, "2026-12-13", pauses, records(delivered, 1));
     expect(bill.pausedDays).toBe(5);
     expect(bill.deliveredLitres).toBe(8);
     expect(bill.amount).toBe(448);

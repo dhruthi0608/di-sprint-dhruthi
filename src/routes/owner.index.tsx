@@ -36,7 +36,7 @@ function OwnerOverview() {
           icon={UserCheck}
           tone="green"
           label="Active subscriptions"
-          value={String(store.households.length - run.paused)}
+          value={String(run.due)}
           hint={run.paused === 0 ? "Nobody paused today" : `${run.paused} paused today`}
         />
         <StatCard

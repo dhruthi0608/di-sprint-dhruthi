@@ -98,7 +98,7 @@ function DeliveryPortal() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => store.markDelivery(household.id, null)}
+                        onClick={() => store.undoDelivery(household.id)}
                         aria-label={`Undo for ${household.familyName}`}
                       >
                         <Undo2 aria-hidden /> Undo

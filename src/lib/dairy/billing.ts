@@ -8,7 +8,7 @@ import type {
   PausePhase,
 } from "./types";
 
-/** Price of milk in rupees per litre. */
+/** Standard price of milk in rupees per litre (each subscription stores its own copy). */
 export const PRICE_PER_LITRE = 56;
 
 export function recordKey(householdId: string, date: ISODate): string {
@@ -27,20 +27,26 @@ export function pausePhase(pause: Pause, today: ISODate): PausePhase {
   return "active";
 }
 
-/** What happened (or will happen) for one household on one date. */
+/**
+ * What happened (or will happen) for one household on one date,
+ * or null when there is neither a delivery record nor a pause for that day.
+ */
 export function dayStatus(
   householdId: string,
   date: ISODate,
   today: ISODate,
   pauses: Pause[],
   records: Record<string, DeliveryRecord>,
-): DayStatus {
+): DayStatus | null {
   const record = records[recordKey(householdId, date)];
-  if (record) return record.outcome;
-  if (isPausedOn(pauses, householdId, date)) return "paused";
+  // A completed delivery always counts, even if a pause was added afterwards.
+  if (record?.status === "delivered") return "delivered";
+  if (record?.status === "paused" || isPausedOn(pauses, householdId, date)) return "paused";
+  if (record?.status === "missed") return "missed";
+  if (!record) return null;
   if (date > today) return "upcoming";
   if (date === today) return "pending";
-  // A past day nobody recorded was never delivered, so it is never charged.
+  // A past day still marked pending was never delivered, so it is never charged.
   return "missed";
 }
 
@@ -58,9 +64,10 @@ export interface Bill {
   pausedDays: number;
   missedDays: number;
   pendingDays: number;
+  pricePerLitre: number;
   /** Rupees payable: completed deliveries only. */
   amount: number;
-  /** One entry per day of the month up to today. */
+  /** One entry per day of the month up to today that has a delivery record or a pause. */
   days: BillDay[];
 }
 
@@ -81,6 +88,7 @@ export function computeBill(
     pausedDays: 0,
     missedDays: 0,
     pendingDays: 0,
+    pricePerLitre: household.pricePerLitre,
     amount: 0,
     days: [],
   };
@@ -88,6 +96,7 @@ export function computeBill(
   for (const date of monthDates(today)) {
     if (date > today) break;
     const status = dayStatus(household.id, date, today, pauses, records);
+    if (status === null) continue;
     let litres = 0;
     if (status === "delivered") {
       litres = records[recordKey(household.id, date)]?.litres ?? household.litresPerDay;
@@ -103,7 +112,7 @@ export function computeBill(
     bill.days.push({ date, status, litres });
   }
 
-  bill.amount = bill.deliveredLitres * PRICE_PER_LITRE;
+  bill.amount = bill.deliveredLitres * household.pricePerLitre;
   return bill;
 }
 

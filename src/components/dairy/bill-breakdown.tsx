@@ -1,4 +1,4 @@
-import { PRICE_PER_LITRE, formatINR, formatLitres, type Bill } from "@/lib/dairy/billing";
+import { formatINR, formatLitres, type Bill } from "@/lib/dairy/billing";
 
 /** The four lines every household sees on its bill. */
 export function BillBreakdown({ bill }: { bill: Bill }) {
@@ -9,7 +9,7 @@ export function BillBreakdown({ bill }: { bill: Bill }) {
           <span className="font-medium text-foreground">Delivered litres</span>
           <span className="block text-muted-foreground">
             {bill.deliveredDays} {bill.deliveredDays === 1 ? "delivery" : "deliveries"} ·{" "}
-            {formatLitres(bill.deliveredLitres)} × {formatINR(PRICE_PER_LITRE)}
+            {formatLitres(bill.deliveredLitres)} × {formatINR(bill.pricePerLitre)}
           </span>
         </dt>
         <dd className="font-semibold tabular-nums text-foreground">{formatINR(bill.amount)}</dd>
