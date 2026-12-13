@@ -266,7 +266,7 @@ The National Institute of Engineering, Mysuru
 ![Owner Dashboard](screenshots/owner-dashboard.png)
 
 ### Customer Portal
-![Customer Portal](screenshots/customer-portal.png)
+[![Customer Portal](screenshots/customer-portal.png)](https://github.com/dhruthi0608/di-sprint-dhruthi/blob/main/customer-dashboard.png)
 
 ### Delivery Staff Portal
 ![Delivery Staff Portal](screenshots/delivery-staff.png)
