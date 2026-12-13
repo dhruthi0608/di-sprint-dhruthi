@@ -260,4 +260,17 @@ The National Institute of Engineering, Mysuru
 
 **Demo video**: https://www.loom.com/share/609b6120ebd34585a137e43cf15f8f5a
 
+## Application Screenshots
+
+### Owner Dashboard
+![Owner Dashboard](screenshots/owner-dashboard.png)
+
+### Customer Portal
+![Customer Portal](screenshots/customer-portal.png)
+
+### Delivery Staff Portal
+![Delivery Staff Portal](screenshots/delivery-staff.png)
+
+### Billing and Invoices
+![Billing and Invoices](screenshots/billing.png)
 
