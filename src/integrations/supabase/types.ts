@@ -14,7 +14,154 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      deliveries: {
+        Row: {
+          created_at: string | null
+          delivery_date: string
+          household_id: number
+          id: number
+          quantity: number
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          delivery_date: string
+          household_id: number
+          id?: number
+          quantity: number
+          status?: string
+        }
+        Update: {
+          created_at?: string | null
+          delivery_date?: string
+          household_id?: number
+          id?: number
+          quantity?: number
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deliveries_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      households: {
+        Row: {
+          address: string | null
+          area: string | null
+          created_at: string | null
+          daily_quantity: number
+          full_name: string | null
+          id: number
+          name: string
+          phone: string | null
+          subscription_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          area?: string | null
+          created_at?: string | null
+          daily_quantity?: number
+          full_name?: string | null
+          id?: number
+          name: string
+          phone?: string | null
+          subscription_status?: string
+        }
+        Update: {
+          address?: string | null
+          area?: string | null
+          created_at?: string | null
+          daily_quantity?: number
+          full_name?: string | null
+          id?: number
+          name?: string
+          phone?: string | null
+          subscription_status?: string
+        }
+        Relationships: []
+      }
+      pauses: {
+        Row: {
+          created_at: string | null
+          end_date: string
+          household_id: number
+          id: number
+          reason: string | null
+          start_date: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          end_date: string
+          household_id: number
+          id?: number
+          reason?: string | null
+          start_date: string
+          status?: string
+        }
+        Update: {
+          created_at?: string | null
+          end_date?: string
+          household_id?: number
+          id?: number
+          reason?: string | null
+          start_date?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pauses_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subscriptions: {
+        Row: {
+          daily_quantity: number
+          household_id: number
+          id: number
+          price_per_litre: number
+          start_date: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          daily_quantity: number
+          household_id: number
+          id?: number
+          price_per_litre?: number
+          start_date?: string | null
+          status?: string
+        }
+        Update: {
+          daily_quantity?: number
+          household_id?: number
+          id?: number
+          price_per_litre?: number
+          start_date?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: true
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
