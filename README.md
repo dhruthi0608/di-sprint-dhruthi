@@ -103,32 +103,61 @@ DairyFlow provides three interconnected portals, each designed for a specific us
                     Pauses
 ```
 
-## 📊 Business Impact – Illustrative Targets
+## Client Value and Expected Impact
 
-For the Gokula Fresh Dairy client scenario:
+DairyFlow aims to reduce the time and manual effort involved in managing dairy subscriptions, delivery records, and monthly billing.
 
-| Metric | Current Scenario | Target with DairyFlow |
+### Before vs. After DairyFlow
+
+| Metric | Before DairyFlow | After DairyFlow |
 |---|---:|---:|
-| Monthly billing effort | 16 hours | 30 minutes |
-| Monthly billing disputes | 12 | 3 or fewer |
+| Monthly billing time | 16 hours | 30 minutes (target) |
 | Monthly time saved | — | 15.5 hours |
-| Billing effort reduction | — | 96.9% |
+| Billing time reduction | — | 96.9% |
+| Monthly billing disputes | 12 | 3 or fewer (target) |
 
-**Note:** These figures are projected targets based on the client scenario, not measured production outcomes.
+### How the Savings Are Calculated
 
-### Example Billing Calculation
+**1. Reduction in billing time**
 
-Consider a customer subscribed to 1 litre of milk per day at ₹56 per litre.
+- Existing manual billing time: 2 working days × 8 hours = 16 hours/month
+- Expected billing review time with DairyFlow: 30 minutes = 0.5 hours/month
+- Time saved: 16 − 0.5 = **15.5 hours/month**
+- Percentage reduction: (15.5 ÷ 16) × 100 = **96.875% ≈ 96.9%**
 
-- Total days in the month: 30
-- Subscription pause: 5 days
-- Eligible delivery days: 25
-- Daily milk quantity: 1 litre
+**2. Reduction in billing disputes**
+
+- Current illustrative baseline: 12 disputes/month
+- Expected target: 3 or fewer disputes/month
+- Expected reduction: (12 − 3) ÷ 12 × 100 = **75%**
+
+### Sample Billing Calculation
+
+DairyFlow automatically considers subscription pauses when calculating customer bills.
+
+Example: A customer subscribes to 1 litre of milk per day at ₹56 per litre for November.
+
+- Total days: 30
+- Paused days: 5
+- Eligible billing days: 30 − 5 = 25
+- Daily quantity: 1 litre
 - Price per litre: ₹56
 
-**Monthly Bill = 25 × 1 × ₹56 = ₹1,400**
+**Final bill = 25 × 1 × ₹56 = ₹1,400**
 
-The calculation excludes paused days.
+Paused days are excluded from billing, helping prevent incorrect charges and reduce customer disputes.
+
+### Overall Value
+
+DairyFlow aims to help dairy businesses:
+
+- Save time spent on manual billing and record management.
+- Reduce billing errors and customer disputes.
+- Maintain accurate delivery and subscription records.
+- Improve transparency for customers.
+- Manage daily operations through a single connected platform.
+
+*Note: The before-and-after figures are illustrative business estimates and proposed targets, not measured results from a live dairy deployment. The ₹1,400 invoice is a sample calculation using demo data.*
 
 ## 🚀 Getting Started
 
