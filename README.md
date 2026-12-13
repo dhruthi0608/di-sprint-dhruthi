@@ -263,14 +263,19 @@ The National Institute of Engineering, Mysuru
 ## Application Screenshots
 
 ### Owner Dashboard
-![Owner Dashboard](screenshots/owner-dashboard.png)
+[![Owner Dashboard](screenshots/owner-dashboard.png)](https://github.com/dhruthi0608/di-sprint-dhruthi/blob/main/owner-dashboard.png)
 
 ### Customer Portal
 [![Customer Portal](screenshots/customer-portal.png)](https://github.com/dhruthi0608/di-sprint-dhruthi/blob/main/customer-dashboard.png)
 
 ### Delivery Staff Portal
-![Delivery Staff Portal](screenshots/delivery-staff.png)
+https://github.com/dhruthi0608/di-sprint-dhruthi/blob/main/deliverystaff-dashboard.png
 
 ### Billing and Invoices
-![Billing and Invoices](screenshots/billing.png)
+[![Billing and Invoices](screenshots/billing.png)](https://github.com/dhruthi0608/di-sprint-dhruthi/blob/main/billing-overview.png)
 
+### Owner Analytics
+https://github.com/dhruthi0608/di-sprint-dhruthi/blob/main/owner-analytics.png
+
+### Deliveries
+https://github.com/dhruthi0608/di-sprint-dhruthi/blob/main/deliveries.png
