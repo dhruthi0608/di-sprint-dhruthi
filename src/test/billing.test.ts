@@ -83,4 +83,26 @@ describe("billing rules", () => {
     expect(bill.deliveredLitres).toBe(8);
     expect(bill.amount).toBe(448);
   });
+
+  it("2 L/day for all of December: 62 L and ₹3,472 before adjustments, then only delivered days are payable", () => {
+    const pauses: Pause[] = [{ id: "p", householdId: "1", startDate: "2026-12-20", endDate: "2026-12-22" }];
+    const entries = Array.from({ length: 31 }, (_, i): [string, DeliveryStatus] => {
+      const day = i + 1;
+      const date = `2026-12-${String(day).padStart(2, "0")}`;
+      if (day === 4 || day === 9) return [date, "missed"];
+      return [date, day < 16 ? "delivered" : "pending"];
+    });
+    const bill = computeBill({ ...household, litresPerDay: 2 }, "2026-12-16", pauses, records(entries, 2));
+    expect(bill.days).toHaveLength(31);
+    expect(bill.scheduledLitres).toBe(62);
+    expect(bill.grossAmount).toBe(3472);
+    expect(bill.deliveredDays).toBe(13);
+    expect(bill.missedDays).toBe(2);
+    expect(bill.pausedDays).toBe(3);
+    expect(bill.remainingDays).toBe(13);
+    expect(bill.amount).toBe(13 * 2 * 56);
+    expect(bill.amount).toBe(
+      bill.grossAmount - (bill.pausedLitres + bill.missedLitres + bill.remainingLitres) * 56,
+    );
+  });
 });

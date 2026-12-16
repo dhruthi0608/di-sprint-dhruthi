@@ -3,7 +3,7 @@ import { CalendarOff, MapPin, Phone, Play } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { BillBreakdown } from "@/components/dairy/bill-breakdown";
+import { BillBreakdown, DeliveryHistory } from "@/components/dairy/bill-breakdown";
 import { PauseDialog } from "@/components/dairy/pause-dialog";
 import { PortalHeader } from "@/components/dairy/portal-header";
 import { Panel } from "@/components/dairy/stat-card";
@@ -34,7 +34,6 @@ function CustomerPortal() {
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
   const activePause = myPauses.find((p) => pausePhase(p, store.today) === "active");
   const upcomingPauses = myPauses.filter((p) => pausePhase(p, store.today) === "upcoming");
-  const history = [...bill.days].reverse();
 
   async function resume() {
     if (!activePause) return;
@@ -190,20 +189,12 @@ function CustomerPortal() {
             </Panel>
           </div>
 
-          <Panel className="lg:col-span-2" title="Delivery history" description="Most recent first">
-            <ul className="divide-y">
-              {history.map((day) => (
-                <li key={day.date} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-5 py-3">
-                  <p className="truncate font-medium text-foreground">{formatFullDate(day.date)}</p>
-                  <StatusPill status={day.status} />
-                  <p className="w-20 text-right text-sm tabular-nums text-muted-foreground">
-                    {day.status === "delivered"
-                      ? `${formatLitres(day.litres)} · ${formatINR(day.litres * household.pricePerLitre)}`
-                      : formatINR(0)}
-                  </p>
-                </li>
-              ))}
-            </ul>
+          <Panel
+            className="lg:col-span-2"
+            title="Delivery history"
+            description={`${formatRange(bill.periodStart, bill.periodEnd)}, day by day`}
+          >
+            <DeliveryHistory bill={bill} />
           </Panel>
         </div>
       </main>

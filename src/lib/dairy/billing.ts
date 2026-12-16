@@ -1,4 +1,4 @@
-import { monthDates } from "./dates";
+import { dateInMonth, daysInMonth, monthDates } from "./dates";
 import type {
   DayStatus,
   DeliveryRecord,
@@ -55,10 +55,26 @@ export interface BillDay {
   status: DayStatus;
   /** Litres actually delivered that day (0 unless delivered). */
   litres: number;
+  /** Litres the household was due that day. */
+  planned: number;
 }
 
 export interface Bill {
   householdId: string;
+  /** First and last day of the month being billed. */
+  periodStart: ISODate;
+  periodEnd: ISODate;
+  litresPerDay: number;
+  /** Every day of the month with a delivery record or a pause. */
+  scheduledDays: number;
+  scheduledLitres: number;
+  /** Rupees if every scheduled day were delivered: the bill before adjustments. */
+  grossAmount: number;
+  pausedLitres: number;
+  missedLitres: number;
+  /** Today's pending delivery and the days still to come. */
+  remainingDays: number;
+  remainingLitres: number;
   deliveredDays: number;
   deliveredLitres: number;
   pausedDays: number;
@@ -67,13 +83,13 @@ export interface Bill {
   pricePerLitre: number;
   /** Rupees payable: completed deliveries only. */
   amount: number;
-  /** One entry per day of the month up to today that has a delivery record or a pause. */
+  /** One entry per day of the month that has a delivery record or a pause, oldest first. */
   days: BillDay[];
 }
 
 /**
- * Running bill for the month `today` falls in.
- * Only completed deliveries are charged; paused, missed and pending days cost nothing.
+ * Invoice for the whole month `today` falls in.
+ * Only completed deliveries are charged; paused, missed, pending and upcoming days cost nothing.
  */
 export function computeBill(
   household: Household,
@@ -83,6 +99,16 @@ export function computeBill(
 ): Bill {
   const bill: Bill = {
     householdId: household.id,
+    periodStart: dateInMonth(today, 1),
+    periodEnd: dateInMonth(today, daysInMonth(today)),
+    litresPerDay: household.litresPerDay,
+    scheduledDays: 0,
+    scheduledLitres: 0,
+    grossAmount: 0,
+    pausedLitres: 0,
+    missedLitres: 0,
+    remainingDays: 0,
+    remainingLitres: 0,
     deliveredDays: 0,
     deliveredLitres: 0,
     pausedDays: 0,
@@ -94,24 +120,31 @@ export function computeBill(
   };
 
   for (const date of monthDates(today)) {
-    if (date > today) break;
     const status = dayStatus(household.id, date, today, pauses, records);
     if (status === null) continue;
+    const planned = records[recordKey(household.id, date)]?.litres ?? household.litresPerDay;
+    bill.scheduledDays += 1;
+    bill.scheduledLitres += planned;
     let litres = 0;
     if (status === "delivered") {
-      litres = records[recordKey(household.id, date)]?.litres ?? household.litresPerDay;
+      litres = planned;
       bill.deliveredDays += 1;
       bill.deliveredLitres += litres;
     } else if (status === "paused") {
       bill.pausedDays += 1;
+      bill.pausedLitres += planned;
     } else if (status === "missed") {
       bill.missedDays += 1;
-    } else if (status === "pending") {
-      bill.pendingDays += 1;
+      bill.missedLitres += planned;
+    } else {
+      if (status === "pending") bill.pendingDays += 1;
+      bill.remainingDays += 1;
+      bill.remainingLitres += planned;
     }
-    bill.days.push({ date, status, litres });
+    bill.days.push({ date, status, litres, planned });
   }
 
+  bill.grossAmount = bill.scheduledLitres * household.pricePerLitre;
   bill.amount = bill.deliveredLitres * household.pricePerLitre;
   return bill;
 }

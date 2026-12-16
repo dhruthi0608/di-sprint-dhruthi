@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Droplets, IndianRupee, ReceiptText } from "lucide-react";
 import { useState } from "react";
 
-import { BillBreakdown } from "@/components/dairy/bill-breakdown";
+import { BillBreakdown, DeliveryHistory } from "@/components/dairy/bill-breakdown";
 import { Panel, PageHeader, StatCard } from "@/components/dairy/stat-card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -90,7 +90,7 @@ function Billing() {
       </Panel>
 
       <Dialog open={Boolean(open)} onOpenChange={(next) => (next ? null : setOpenId(null))}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
           {open && openBill ? (
             <>
               <DialogHeader>
@@ -100,6 +100,10 @@ function Billing() {
                 </DialogDescription>
               </DialogHeader>
               <BillBreakdown bill={openBill} />
+              <h3 className="text-sm font-semibold text-foreground">Daily delivery history</h3>
+              <div className="overflow-hidden rounded-xl border">
+                <DeliveryHistory bill={openBill} />
+              </div>
             </>
           ) : null}
         </DialogContent>
