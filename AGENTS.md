@@ -33,7 +33,7 @@ use the editor.
 
 - All dairy data is read and written through `useDairy()` in `src/lib/dairy/store.tsx` (one shared React Query cache); every database call lives in `src/lib/dairy/api.ts` and maps rows to the shapes in `types.ts`. No sample or hardcoded data. Why: all portals stay in sync and table/column names are in one file.
 - Household ids are strings in the UI and numbers only inside `api.ts`. Why: selects and URL state need strings; the database uses bigint.
-- A day's status comes from its `deliveries` row; days with no row and no pause are not shown or billed. Pause phase is derived from dates, and `cancelled` pauses are ignored. Why: stored pause status goes stale as days pass.
+- A day's status comes from its `deliveries` row; days with no row and no pause are not shown or billed. A bill covers the whole month (future rows show as upcoming and are not charged). Pause phase is derived from dates, and `cancelled` pauses are ignored. Why: stored pause status goes stale as days pass.
 - Billing and day-status rules live as pure functions in `src/lib/dairy/billing.ts` (tested in `src/test/billing.test.ts`); the UI never recomputes amounts. Why: one source of truth for what is charged.
 - "Today" comes from `todayInIndia()` and dates are `YYYY-MM-DD` strings formatted by `src/lib/dairy/dates.ts`, never `toLocale*`. Why: server and browser must render identical text.
 - Owner pages are `src/routes/owner.*.tsx` under the sidebar layout `owner.tsx`; customer and delivery staff are standalone routes with `PortalHeader`. Why: each role keeps its own layout.
